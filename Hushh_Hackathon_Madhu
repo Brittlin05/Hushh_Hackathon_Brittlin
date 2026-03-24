@@ -1,0 +1,154 @@
+import streamlit as st
+
+st.set_page_config(page_title="AI Onboarding", layout="wide")
+
+# ------------------ MOCK AI FUNCTION ------------------
+# Replace this with your teammate's function
+def get_ai_response(user_input, goal):
+    return f"🤖 ({goal} mode) response for: {user_input}"
+
+# ------------------ SESSION ------------------
+if "page" not in st.session_state:
+    st.session_state.page = "login"
+
+def navigate(page):
+    st.session_state.page = page
+
+# ------------------ GLOBAL CSS ------------------
+st.markdown("""
+<style>
+body {
+    background-color: #f5f7fb;
+}
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0px 6px 20px rgba(0,0,0,0.05);
+}
+.big-title {
+    font-size: 34px;
+    font-weight: bold;
+}
+.subtitle {
+    color: gray;
+}
+.chat-box {
+    background: #ffffff;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+</style>
+""", unsafe_allow_html=True)
+
+# ------------------ LOGIN PAGE ------------------
+if st.session_state.page == "login":
+    col1, col2 = st.columns([2, 1])
+
+    with col1:
+        st.markdown("## 🤫 Welcome to Smart Onboarding")
+        st.markdown("### Personalized AI Experience")
+
+        st.write("""
+        Unlock a system that adapts to your goals.  
+        Your journey starts here.
+        """)
+
+        st.markdown("### 🚀 Features")
+        st.write("🔒 Privacy First")
+        st.write("🤖 AI Powered")
+        st.write("⚡ Fast & Personalized")
+
+    with col2:
+        st.markdown('<div class="card">', unsafe_allow_html=True)
+
+        st.markdown("### 🔐 Sign In")
+
+        email = st.text_input("Email")
+
+        if st.button("Continue"):
+            if email:
+                st.session_state.email = email
+                navigate("onboarding")
+            else:
+                st.error("Enter email")
+
+        st.markdown('</div>', unsafe_allow_html=True)
+
+# ------------------ ONBOARDING ------------------
+elif st.session_state.page == "onboarding":
+    st.markdown("## 👤 Personalize Your Experience")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        name = st.text_input("Name")
+        age = st.slider("Age", 15, 60)
+
+    with col2:
+        goal = st.selectbox(
+            "Your Goal",
+            ["Learn", "Build", "Explore"]
+        )
+
+    if st.button("Finish Setup"):
+        st.session_state.name = name
+        st.session_state.goal = goal
+        navigate("dashboard")
+
+# ------------------ DASHBOARD ------------------
+elif st.session_state.page == "dashboard":
+    st.markdown(f"## 👋 Hello {st.session_state.name}")
+
+    goal = st.session_state.goal
+
+    col1, col2, col3 = st.columns(3)
+
+    if goal == "Learn":
+        col1.info("📘 Beginner Tutorials")
+        col2.info("📚 Learning Path")
+        col3.info("🎯 Daily Goals")
+
+    elif goal == "Build":
+        col1.success("🛠️ Project Ideas")
+        col2.success("⚙️ Tools")
+        col3.success("🚀 Start Building")
+
+    else:
+        col1.warning("🌍 Explore Topics")
+        col2.warning("🔥 Trending")
+        col3.warning("💡 Recommendations")
+
+    st.divider()
+
+    if st.button("Go to AI Chat"):
+        navigate("chat")
+
+# ------------------ CHATBOT UI ------------------
+elif st.session_state.page == "chat":
+    st.markdown("## 🤖 AI Assistant")
+
+    goal = st.session_state.goal
+
+    if "chat_history" not in st.session_state:
+        st.session_state.chat_history = []
+
+    user_input = st.text_input("Type your message")
+
+    if st.button("Send"):
+        if user_input:
+            response = get_ai_response(user_input, goal)
+
+            st.session_state.chat_history.append(("You", user_input))
+            st.session_state.chat_history.append(("AI", response))
+
+    # Display chat
+    for sender, msg in st.session_state.chat_history:
+        if sender == "You":
+            st.markdown(f"<div class='chat-box'><b>You:</b> {msg}</div>", unsafe_allow_html=True)
+        else:
+            st.markdown(f"<div class='chat-box'><b>AI:</b> {msg}</div>", unsafe_allow_html=True)
+
+    if st.button("⬅ Back to Dashboard"):
+        navigate("dashboard")
